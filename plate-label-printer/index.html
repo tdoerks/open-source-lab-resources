@@ -183,7 +183,7 @@
       <p class="sub">Pick the month, click your samples, print &mdash; QR code &amp; date stamp built in.</p>
     </div>
     <button id="infoBtn" onclick="document.getElementById('infoModal').style.display='flex'" style="background:none;border:1px solid var(--border);border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:700;margin-right:6px;" title="Printer setup guide">?</button>
-    <span class="build">build 2026-11-25 21:57</span>
+    <span class="build">build 2026-12-08 22:13</span>
   </div>
 
   <!-- Label size & contents -->
@@ -3928,12 +3928,14 @@ var qrcode = function() {
 
     // ── 1×1.5 layout: QR + NARMS logo side-by-side top, ID + date below ──────
     if (W >= 1.4 && W <= 1.6 && H >= 0.9 && H <= 1.1) {
-      var mH2 = 0.18, mV2 = 0.05, gap2 = 0.03;
-      var usW = W - 2 * mH2;
+      // Left margin is 5 mm wider than the right: the printer doesn't print the
+      // first few mm on the left of 30347 stock (QR + start of the ID were clipped).
+      var mH2 = 0.18, mL2 = mH2 + 0.20, mV2 = 0.05, gap2 = 0.03;
+      var usW = W - mL2 - mH2;
       var topH = H * 0.48;
-      var qS2 = qrOn ? Math.min(topH, usW * 0.44) : 0;
+      var qS2 = qrOn ? Math.min(topH, usW * 0.52) : 0;   // QR keeps its size; the logo narrows
       var logoW2 = logoOn ? (usW - qS2 - (qrOn ? gap2 : 0)) : 0;
-      var qX2 = mH2, logoX2 = mH2 + qS2 + (qrOn && logoOn ? gap2 : 0);
+      var qX2 = mL2, logoX2 = mL2 + qS2 + (qrOn && logoOn ? gap2 : 0);
       if (qrOn)   objs.push(mkQR(qX2, mV2 + (topH - qS2) / 2, qS2));
       if (logoOn) objs.push(mkLogo(logoX2, mV2, logoW2, topH, 0));
       var belowY = mV2 + topH + mV2;
@@ -3941,8 +3943,8 @@ var qrcode = function() {
       var idPt3 = fitPt(usW, 14, 20);
       var dateH3 = dateOn ? fitPt(usW, 20, 10) / 72 * 1.6 : 0;
       var barH3 = textOn ? Math.min(idPt3 / 72 * 1.7, belowH2 - dateH3 - (textOn && dateOn ? mV2 * 0.4 : 0)) : 0;
-      if (textOn) { objs.push(mkText(mH2, belowY, usW, barH3, idPt3)); belowY += barH3 + mV2 * 0.4; }
-      if (dateOn) { objs.push(mkDate(mH2, belowY, usW, dateH3, 8)); }
+      if (textOn) { objs.push(mkText(mL2, belowY, usW, barH3, idPt3)); belowY += barH3 + mV2 * 0.4; }
+      if (dateOn) { objs.push(mkDate(mL2, belowY, usW, dateH3, 8)); }
       return objs;
     }
 
